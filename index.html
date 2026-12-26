@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Bibliothèque gratuite de prompts pour les assistants IA.">
+<title>PromptLibre — AI Prompt Library</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #090b12;
+  --card: #131722;
+  --text: #f1f5f9;
+  --muted: #9ca9bd;
+  --border: #293244;
+  --accent: #818cf8;
+}
+body.light {
+  color-scheme: light;
+  --bg: #f5f7fb;
+  --card: #ffffff;
+  --text: #172033;
+  --muted: #536176;
+  --border: #dce2eb;
+  --accent: #4f46e5;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.logo {
+  font-size: 23px;
+  font-weight: 800;
+}
+.logo span { color: var(--accent); }
+button, input, select {
+  font: inherit;
+  color: var(--text);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+}
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+}
+header {
+  text-align: center;
+  padding: 55px 20px 30px;
+}
+.tag {
+  color: var(--accent);
+  font-size: 12px;
+  letter-spacing: 3px;
+  font-weight: bold;
+}
+h1 {
+  font-size: clamp(32px, 6vw, 55px);
+  letter-spacing: -2px;
+  line-height: 1.1;
+  margin: 18px 0;
+}
+h1 span { color: var(--accent); }
+header p {
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 550px;
+  margin: auto;
+}
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+#search {
+  width: 100%;
+  padding: 17px;
+  font-size: 16px;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 15px 0;
+}
+.active {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+}
+#count {
+  color: var(--muted);
+  font-size: 14px;
+}
+#grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+}
+.category {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: bold;
+}
+.card h2 { font-size: 20px; }
+.card p {
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 14px;
+  flex: 1;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 15px;
+}
+.copy {
+  background: var(--accent);
+  color: var(--bg);
+  border: none;
+  flex: 1;
+  font-weight: bold;
+}
+.favorite { min-width: 48px; }
+footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 40px 20px;
+  font-size: 13px;
+}
+a { color: var(--accent); }
+#status {
+  text-align: center;
+  min-height: 24px;
+  color: var(--accent);
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Prompt<span>Libre</span></div>
+  <button id="theme" aria-label="Changer le thème">☀️</button>
+</nav>
+
+<header>
+  <div class="tag">OPEN SOURCE • FREE</div>
+  <h1>Libérez le potentiel<br>de <span>votre IA.</span></h1>
+  <p>Découvrez des prompts gratuits pour apprendre, créer, travailler et améliorer votre quotidien.</p>
+</header>
+
+<main>
+  <input id="search" type="search"
+    aria-label="Rechercher un prompt"
+    placeholder="🔍 Rechercher un prompt...">
+
+  <div class="filters">
+    <select id="category" aria-label="Catégorie">
+      <option value="all">Toutes les catégories</option>
+      <option>Productivité</option>
+      <option>Business</option>
+      <option>Créativité</option>
+      <option>Éducation</option>
+      <option>Code</option>
+    </select>
+    <select id="language" aria-label="Langue">
+      <option value="all">Toutes les langues</option>
+      <option value="FR">Français</option>
+      <option value="EN">English</option>
+    </select>
+    <button id="favorites" aria-pressed="false">
+      ☆ Favoris
+    </button>
+  </div>
+
+  <p id="count"></p>
+  <div id="grid"></div>
+  <p id="status" role="status"></p>
+</main>
+
+<footer>
+  <p>PromptLibre v1.0 • Gratuit et open source</p>
+  <p>Créé par ZEPH25 • Licence MIT</p>
+  <a href="https://github.com/ZEPH25/PromptLibre">
+    Contribuer sur GitHub
+  </a>
+</footer>
+
+<script>
+const prompts = [
+  {
+    id: 1, title: "Organisation quotidienne",
+    category: "Productivité", lang: "FR",
+    text: "Agis comme un assistant personnel. Aide-moi à organiser ma journée selon mes priorités, mes contraintes et mon énergie. Propose un planning réaliste avec des pauses."
+  },
+  {
+    id: 2, title: "Créer un business",
+    category: "Business", lang: "FR",
+    text: "Agis comme un consultant en création d'entreprise. Aide-moi à identifier des idées adaptées à mes compétences et à mon budget. Analyse les besoins des clients, les coûts, les risques et les étapes de validation."
+  },
+  {
+    id: 3, title: "Créateur de contenu",
+    category: "Créativité", lang: "FR",
+    text: "Propose 10 idées originales de contenu pour mes réseaux sociaux. Demande-moi ma thématique, mon audience et mes objectifs avant de construire un calendrier éditorial."
+  },
+  {
+    id: 4, title: "Professeur personnel",
+    category: "Éducation", lang: "FR",
+    text: "Agis comme un professeur patient. Enseigne-moi le sujet de mon choix avec des exemples simples, des exercices progressifs et un quiz pour vérifier mes connaissances."
+  },
+  {
+    id: 5, title: "Assistant développeur",
+    category: "Code", lang: "FR",
+    text: "Agis comme un développeur expérimenté. Aide-moi à écrire un code clair, maintenable et sécurisé. Explique chaque étape et propose des tests pour vérifier son fonctionnement."
+  },
+  {
+    id: 6, title: "Améliorer son CV",
+    category: "Productivité", lang: "FR",
+    text: "Agis comme un spécialiste du recrutement. Analyse mon CV, identifie les améliorations possibles et adapte-le au poste visé sans inventer mes compétences ni mes expériences."
+  },
+  {
+    id: 7, title: "Daily Planner",
+    category: "Productivité", lang: "EN",
+    text: "Act as my personal productivity assistant. Help me prioritize tasks and create a realistic daily schedule with breaks and clear goals."
+  },
+  {
+    id: 8, title: "Business Idea Validator",
+    category: "Business", lang: "EN",
+    text: "Help me validate a business idea. Identify potential customers, competitors, costs, risks and affordable ways to test demand before investing."
+  },
+  {
+    id: 9, title: "Creative Brainstorm",
+    category: "Créativité", lang: "EN",
+    text: "Generate ten original ideas for my creative project. Explain their strengths and suggest practical ways to develop the most promising concepts."
+  },
+  {
+    id: 10, title: "Personal Tutor",
+    category: "Éducation", lang: "EN",
+    text: "Teach me a topic from beginner to advanced level. Use simple explanations, practical examples, exercises and questions to assess my understanding."
+  },
+  {
+    id: 11, title: "Code Reviewer",
+    category: "Code", lang: "EN",
+    text: "Review my code for bugs, security issues, performance and readability. Explain your suggestions and provide examples and tests where appropriate."
+  },
+  {
+    id: 12, title: "Apprendre une langue",
+    category: "Éducation", lang: "FR",
+    text: "Deviens mon professeur de langue. Adapte les exercices à mon niveau, simule des conversations réalistes et explique mes erreurs avec des exemples."
+  }
+];
+
+const $ = id => document.getElementById(id);
+
+function load(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function save(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    $("status").textContent =
+      "La sauvegarde locale est indisponible.";
+  }
+}
+
+const saved = load("promptlibre-favorites", []);
+let favorites = Array.isArray(saved) ? saved : [];
+let onlyFavorites = false;
+let light = load("promptlibre-light", false);
+
+function applyTheme() {
+  document.body.classList.toggle("light", light);
+  $("theme").textContent = light ? "🌙" : "☀️";
+}
+
+function normalize(text) {
+  return text.toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+async function copyPrompt(prompt, button) {
+  try {
+    await navigator.clipboard.writeText(prompt.text);
+    button.textContent = "✓ Copié !";
+    $("status").textContent = "Prompt copié.";
+    setTimeout(() => {
+      button.textContent = "Copier le prompt";
+    }, 1800);
+  } catch {
+    window.prompt("Copie ce prompt :", prompt.text);
+  }
+}
+
+function render() {
+  const query = normalize($("search").value);
+  const category = $("category").value;
+  const language = $("language").value;
+
+  const results = prompts.filter(p =>
+    normalize(p.title + " " + p.text + " " + p.category)
+      .includes(query) &&
+    (category === "all" || p.category === category) &&
+    (language === "all" || p.lang === language) &&
+    (!onlyFavorites || favorites.includes(p.id))
+  );
+
+  $("count").textContent =
+    results.length + " prompt(s) disponible(s)";
+
+  $("grid").replaceChildren();
+
+  if (!results.length) {
+    $("grid").textContent = "Aucun prompt trouvé.";
+  }
+
+  results.forEach(p => {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    card.innerHTML = `
+      <div class="category"></div>
+      <h2></h2>
+      <p></p>
+      <div class="actions">
+        <button class="copy">Copier le prompt</button>
+        <button class="favorite"></button>
+      </div>
+    `;
+
+    card.querySelector(".category").textContent =
+      p.category + " • " + p.lang;
+
+    card.querySelector("h2").textContent = p.title;
+    card.querySelector("p").textContent = p.text;
+
+    const copy = card.querySelector(".copy");
+    copy.onclick = () => copyPrompt(p, copy);
+
+    const star = card.querySelector(".favorite");
+    const isFavorite = favorites.includes(p.id);
+    star.textContent = isFavorite ? "⭐" : "☆";
+    star.setAttribute("aria-label", "Favori : " + p.title);
+    star.setAttribute("aria-pressed", isFavorite);
+
+    star.onclick = () => {
+      favorites = favorites.includes(p.id)
+        ? favorites.filter(id => id !== p.id)
+        : [...favorites, p.id];
+      save("promptlibre-favorites", favorites);
+      render();
+    };
+
+    $("grid").appendChild(card);
+  });
+}
+
+$("search").addEventListener("input", render);
+$("category").addEventListener("change", render);
+$("language").addEventListener("change", render);
+
+$("favorites").onclick = () => {
+  onlyFavorites = !onlyFavorites;
+  $("favorites").classList.toggle("active", onlyFavorites);
+  $("favorites").setAttribute("aria-pressed", onlyFavorites);
+  render();
+};
+
+$("theme").onclick = () => {
+  light = !light;
+  save("promptlibre-light", light);
+  applyTheme();
+};
+
+applyTheme();
+render();
+</script>
+
+</body>
+</html>
